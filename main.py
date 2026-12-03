@@ -50,6 +50,11 @@ require_config_keys(config, ['mne', 'projection'])
 fname = config['mne']
 raw = mne.io.read_raw_fif(fname, verbose=False)
 proj = mne.read_proj(config['projection'])
+if len(proj) == 0:
+    product_items = []
+    add_info_to_product(product_items, 'The projector file holds no SSP projectors', 'error')
+    create_product_json(product_items)
+    sys.exit(1)
 raw.add_proj(proj)
 raw_cleaned = raw.copy().apply_proj()
 raw_cleaned.save(os.path.join('out_dir', 'raw.fif'), overwrite=True)
@@ -58,10 +63,11 @@ n_applied = len(proj)
 ecg_evoked = mne.preprocessing.create_ecg_epochs(raw).average()
 ecg_evoked.apply_baseline((None, None))
 
-proj = proj[3:]
 # == FIGURE ==
+# Overlay the recorded ECG channel as reference trace when the data have one
+picks_trace = 'ecg' if 'ecg' in ecg_evoked.get_channel_types() else None
 plt.figure(1)
-fig = mne.viz.plot_projs_joint(proj, ecg_evoked, picks_trace='MEG 0111')
+fig = mne.viz.plot_projs_joint(proj, ecg_evoked, picks_trace=picks_trace, show=False)
 fig.suptitle('Projectors')
 fig_path = os.path.join('out_figs', 'joint-plot.png')
 fig.savefig(fig_path)

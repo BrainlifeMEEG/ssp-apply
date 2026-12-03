@@ -16,7 +16,7 @@
 
 > **Applies precomputed signal-space projection (SSP) projectors (for example ECG or EOG) to continuous MEG/EEG data with MNE-Python and saves the cleaned raw FIF.**
 
-Reads the continuous data with `mne.io.read_raw_fif` and the projector file with `mne.read_proj`, adds the projectors with [`Raw.add_proj`](https://mne.tools/stable/generated/mne.io.Raw.html#mne.io.Raw.add_proj), applies them with [`Raw.apply_proj`](https://mne.tools/stable/generated/mne.io.Raw.html#mne.io.Raw.apply_proj) and saves the result as `out_dir/raw.fif`. For quality control it also builds an ECG-evoked response ([`mne.preprocessing.create_ecg_epochs`](https://mne.tools/stable/generated/mne.preprocessing.create_ecg_epochs.html)) and plots the projectors against it with [`mne.viz.plot_projs_joint`](https://mne.tools/stable/generated/mne.viz.plot_projs_joint.html) (`out_figs/joint-plot.png`, also shown in `product.json`). Use it after an App that computes SSP projectors to remove the artefact components from the data. The App accepts continuous (raw) FIF data only, not epoched data.
+Reads the continuous data with `mne.io.read_raw_fif` and the projector file with `mne.read_proj`, adds the projectors with [`Raw.add_proj`](https://mne.tools/stable/generated/mne.io.Raw.html#mne.io.Raw.add_proj), applies them with [`Raw.apply_proj`](https://mne.tools/stable/generated/mne.io.Raw.html#mne.io.Raw.apply_proj) and saves the result as `out_dir/raw.fif`. For quality control it also builds an ECG-evoked response ([`mne.preprocessing.create_ecg_epochs`](https://mne.tools/stable/generated/mne.preprocessing.create_ecg_epochs.html)) and plots all the projectors of the file against it with [`mne.viz.plot_projs_joint`](https://mne.tools/stable/generated/mne.viz.plot_projs_joint.html), overlaying the recorded ECG channel as a reference trace when the data have one (`out_figs/joint-plot.png`, also shown in `product.json`). Use it after an App that computes SSP projectors to remove the artefact components from the data. The App accepts continuous (raw) FIF data only, not epoched data.
 
 | | |
 |---|---|
@@ -83,8 +83,7 @@ The App reads two configuration keys, both required input paths; it has no other
 
 - Only continuous data is read (`mne.io.read_raw_fif`); an epoched FIF file is not accepted.
 - The quality-control plot calls `create_ecg_epochs` on the input data, which needs an ECG channel or MEG channels from which MNE can reconstruct one.
-- As currently written, the joint plot traces the channel `MEG 0111` and shows the projectors from the fourth one onward (the first three are skipped); the saved `raw.fif` always has all projectors in the file applied.
-- Consequence of those two hard-coded choices: if the data has no channel named `MEG 0111` (EEG-only or non-Neuromag data), `plot_projs_joint` raises a `ValueError`; if the projector file holds three or fewer projectors, nothing is left to plot and it raises `ValueError: max() arg is an empty sequence`. Both happen after `out_dir/raw.fif` has been saved, but `main` stops on the error (`set -e`), so no `product.json` and no `out_figs/joint-plot.png` are produced.
+- A projector file that holds no projector stops the App with an error message in `product.json`, before anything is written.
 
 ## Citing
 
